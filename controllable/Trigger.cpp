@@ -50,7 +50,8 @@ void Trigger::trigger(bool triggerRelatedSelected)
 		triggerNotifier.addMessage(new TriggerEvent(TriggerEvent::TRIGGER_TRIGGERED, this));
 		isTriggering = false;
 
-		if (triggerRelatedSelected)
+		// cmixer: the selection belongs to the message thread, and only a click there means all of it.
+		if (triggerRelatedSelected && MessageManager::existsAndIsCurrentThread())
 		{
 			for (Controllable* related : getRelatedSelectedControllables())
 			{
