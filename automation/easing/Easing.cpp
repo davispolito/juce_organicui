@@ -484,7 +484,9 @@ void StepEasing::updateKeysInternal(bool stretch)
 {
 	if (length == 0) return;
 	if (!param->isOverriden) param->setPoint(length * .75f, 0);
-	param->setBounds(0.01f, 0, length, 0);
+	// Smallest step 0.01, but never above the segment length: a segment shorter than 0.01 would
+	// otherwise get minimum > maximum, which makes the range's jlimit assert and leaves the value outside it.
+	param->setBounds(jmin(0.01f, length), 0, length, 0);
 
 	if (prevLength == 0) return;
 	float stretchFactor = length / prevLength;
