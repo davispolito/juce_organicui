@@ -258,7 +258,7 @@ void GlobalSettings::onControllableFeedbackUpdate(ControllableContainer* cc, Con
 	}
 	else if (c == updateChannel && !cc->isCurrentlyLoadingData)
 	{
-		AppUpdater::getInstance()->run();
+		AppUpdater::getInstance()->checkForUpdates();   // does nothing in an app without an update address
 	}
 
 

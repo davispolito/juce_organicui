@@ -335,7 +335,7 @@ PopupMenu OrganicMainContentComponent::getMenuForIndex(int /*topLevelMenuIndex*/
 		fillFileMenuInternal(menu);
 
 		menu.addSeparator();
-		menu.addCommandItem(&getCommandManager(), CommandIDs::checkForUpdates);
+		if (AppUpdater::getInstance()->updateURL.isNotEmpty()) menu.addCommandItem(&getCommandManager(), CommandIDs::checkForUpdates);
 #if ORGANICUI_USE_WEBSERVER
 		menu.addCommandItem(&getCommandManager(), CommandIDs::updateDashboardFiles);
 #endif
