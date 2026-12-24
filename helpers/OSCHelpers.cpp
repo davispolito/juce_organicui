@@ -279,7 +279,7 @@ void OSCHelpers::handleControllableForOSCMessage(Controllable* c, const OSCMessa
 
 	if (c->type == Controllable::TRIGGER)
 	{
-		if (m.size() <= dataOffset || (m.size() > dataOffset && OSCHelpers::getIntArg(m[dataOffset]) > 0)) static_cast<Trigger*>(c)->trigger();
+		if (m.size() <= dataOffset || (m.size() > dataOffset && OSCHelpers::getIntArg(m[dataOffset]) > 0)) static_cast<Trigger*>(c)->trigger(false); // cmixer: a message is for this one, not for all that is selected
 	}
 	else if (Parameter* p = dynamic_cast<Parameter*>(c))
 	{
