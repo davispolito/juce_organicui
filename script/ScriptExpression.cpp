@@ -91,7 +91,10 @@ void ScriptExpression::evaluate(bool resetListeners)
 		linkedParameters.clear();
 	}
 
-	var resultValue = scriptEngine->evaluate(expression, &result);
+	const auto engine = getEngine();
+	if (engine == nullptr) return;
+
+	var resultValue = engine->evaluate(expression, &result);
 
 	if (result.getErrorMessage().isEmpty())
 	{
@@ -130,7 +133,9 @@ void ScriptExpression::buildEnvironment()
 	//clear phase
 	setState(EXPRESSION_CLEAR);
 
-	scriptEngine.reset(new JavascriptEngine());
+	auto engine = std::make_shared<JavascriptEngine>();
+	ScriptCompat::install(*engine);
+	std::atomic_store(&scriptEngine, engine);
 	if (Engine::mainEngine == nullptr || Engine::mainEngine->isClearing) return;
 	//while (scriptParamsContainer.controllables.size() > 0) scriptParamsContainer.removeControllable(scriptParamsContainer.controllables[0]);
 	//scriptParamsContainer.clear();
@@ -141,18 +146,18 @@ void ScriptExpression::buildEnvironment()
 	if (attachedParam != nullptr && attachedParam->parentContainer != nullptr)
 	{
 		if (DynamicObject* parentObj = attachedParam->parentContainer->getScriptObject().getDynamicObject())
-			scriptEngine->registerNativeObject("parent", parentObj);
+			engine->registerNativeObject("parent", parentObj);
 	}
 
 	if (ScriptUtil::getInstanceWithoutCreating() != nullptr)
 	{
-		scriptEngine->registerNativeObject(ScriptUtil::getInstance()->scriptTargetName, ScriptUtil::getInstance()->getScriptObject().getDynamicObject());
+		engine->registerNativeObject(ScriptUtil::getInstance()->scriptTargetName, ScriptUtil::getInstance()->getScriptObject().getDynamicObject());
 	}
 
 	if (Engine::mainEngine != nullptr)
 	{
 		DynamicObject* rootObj = Engine::mainEngine->getScriptObject().getDynamicObject();
-		scriptEngine->registerNativeObject(Engine::mainEngine->scriptTargetName, rootObj);
+		engine->registerNativeObject(Engine::mainEngine->scriptTargetName, rootObj);
 	}
 }
 

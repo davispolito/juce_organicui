@@ -28,6 +28,7 @@
 #include "helpers/NetworkHelpers.cpp"
 
 #include "resources/BinaryData.cpp"
+#include "script/ScriptCompat.cpp"
 #include "script/ScriptExpression.cpp"
 #include "controllable/Controllable.cpp"
 #include "controllable/ControllableContainer.cpp"

@@ -235,7 +235,8 @@ var ScriptUtil::hexStringToInt(const var::NativeFunctionArgs& a)
 var ScriptUtil::toStringFixed(const var::NativeFunctionArgs& a)
 {
 	if (a.numArguments == 0) return 0;
-	if (!a.arguments[0].isDouble()) return a.arguments[0].toString();
+	//A script's whole numbers are integers on JUCE 8 (Math.floor(x), a literal 3): format those too
+	if (!a.arguments[0].isDouble() && !a.arguments[0].isInt() && !a.arguments[0].isInt64()) return a.arguments[0].toString();
 	int numDecimals = (a.numArguments > 1) ? (int)a.arguments[1] : 3;
 	return String((double)a.arguments[0], numDecimals, false);
 }

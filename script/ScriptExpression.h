@@ -24,7 +24,9 @@ public:
 	enum ExpressionState { EXPRESSION_LOADED, EXPRESSION_ERROR, EXPRESSION_EMPTY, EXPRESSION_CLEAR };
 
 	ExpressionState state;
-	std::unique_ptr<juce::JavascriptEngine> scriptEngine;
+	//Rebuilt while the getTime() thread may be evaluating: read it with getEngine().
+	std::shared_ptr<juce::JavascriptEngine> scriptEngine;
+	std::shared_ptr<juce::JavascriptEngine> getEngine() const { return std::atomic_load(&scriptEngine); }
 
 	Parameter* attachedParam;
 

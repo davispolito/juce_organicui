@@ -79,7 +79,7 @@ Script::~Script()
 		Engine::mainEngine->removeControllableContainerListener(this);
 	}
 
-	stopThread(5000);
+	stopScriptThread(5000);
 
 	scriptParamsContainer->clear();
 }
@@ -148,12 +148,12 @@ void Script::loadScript()
 
 	if (isThreadRunning())
 	{
-		stopThread(1000);
+		stopScriptThread(1000);
 	}
 
 	setState(SCRIPT_LOADING);
 
-	availableFunctions.clear();
+	setAvailableFunctions({});
 
 	String path = filePath->getAbsolutePath();
 
@@ -194,7 +194,8 @@ void Script::loadScript()
 	buildEnvironment();
 
 	//	engineLock.enter();
-	Result result = scriptEngine->execute(s);
+	const auto engine = getEngine();
+	Result result = engine->execute(s);
 	//	engineLock.exit();
 
 	if (result.getErrorMessage().isEmpty())
@@ -214,9 +215,15 @@ void Script::loadScript()
 		return;
 	}
 
-	availableFunctions.clear(); for (auto& p : scriptEngine->getRootObjectProperties()) if (p.value.isMethod()) availableFunctions.add(p.name.toString());
+	//The script's own functions. script, local, root, util and other objects are not among them.
+	StringArray functions;
+	for (auto& p : engine->getRootObjectProperties())
+	{
+		if (p.value.isMethod()) functions.add(p.name.toString());
+	}
+	setAvailableFunctions(functions);
 
-	updateEnabled = availableFunctions.contains(updateIdentifier);
+	updateEnabled = functions.contains(updateIdentifier.toString());
 	updateRate->hideInEditor = !updateEnabled;
 
 	callFunction("init", Array<var>());
@@ -236,25 +243,62 @@ void Script::buildEnvironment()
 	//clear phase
 	setState(SCRIPT_CLEAR);
 
-	scriptEngine.reset(new JavascriptEngine());
-	scriptEngine->maximumExecutionTime = RelativeTime::seconds(executionTimeout);
+	auto engine = std::make_shared<JavascriptEngine>();
+	ScriptCompat::install(*engine);
+	engine->maximumExecutionTime = RelativeTime::seconds(executionTimeout);
+	std::atomic_store(&scriptEngine, std::move(engine));
 	while (scriptParamsContainer->controllables.size() > 0) scriptParamsContainer->removeControllable(scriptParamsContainer->controllables[0]);
 	scriptParamsContainer->clear();
 
 	refreshVariables();
 }
 
+void Script::stopScriptThread(int timeoutMs)
+{
+	signalThreadShouldExit();
+
+	//A script stuck in update() is interrupted rather than killed. Only one that does not
+	//come back by itself: stop() cuts off whatever is running in the engine, which may be
+	//another thread's call. Not when the script reloads itself from its own thread.
+	if (isThreadRunning() && getThreadId() != Thread::getCurrentThreadId())
+	{
+		notify();
+		if (!waitForThreadToExit(250))
+		{
+			if (auto engine = getEngine()) engine->stop();
+		}
+	}
+
+	stopThread(timeoutMs);
+}
+
+bool Script::hasFunction(const String& name) const
+{
+	const SpinLock::ScopedLockType lock(availableFunctionsLock);
+	return availableFunctions.contains(name);
+}
+
+void Script::setAvailableFunctions(StringArray functions)
+{
+	//The old list is freed after the lock is let go.
+	const SpinLock::ScopedLockType lock(availableFunctionsLock);
+	availableFunctions.swapWith(functions);
+}
+
 void Script::refreshVariables()
 {
-	scriptEngine->registerNativeObject("script", getScriptObject().getDynamicObject()); //force "script" for this object
-	if (parentTarget != nullptr) scriptEngine->registerNativeObject("local", parentTarget->getScriptObject().getDynamicObject()); //force "local" for the related object
-	if (Engine::mainEngine != nullptr) scriptEngine->registerNativeObject(Engine::mainEngine->scriptTargetName, Engine::mainEngine->getScriptObject().getDynamicObject());
+	const auto engine = getEngine();
+	if (engine == nullptr) return;
+
+	engine->registerNativeObject("script", getScriptObject().getDynamicObject()); //force "script" for this object
+	if (parentTarget != nullptr) engine->registerNativeObject("local", parentTarget->getScriptObject().getDynamicObject()); //force "local" for the related object
+	if (Engine::mainEngine != nullptr) engine->registerNativeObject(Engine::mainEngine->scriptTargetName, Engine::mainEngine->getScriptObject().getDynamicObject());
 	if (ScriptUtil::getInstanceWithoutCreating() != nullptr)
 	{
 		DynamicObject* utilObject = ScriptUtil::getInstance()->getScriptObject().getDynamicObject();
 		utilObject->setProperty("_script", (int64)this);
 		utilObject->setProperty("scriptPath", filePath->getAbsolutePath());
-		scriptEngine->registerNativeObject(ScriptUtil::getInstance()->scriptTargetName, utilObject);
+		engine->registerNativeObject(ScriptUtil::getInstance()->scriptTargetName, utilObject);
 	}
 }
 
@@ -268,9 +312,10 @@ var Script::callFunction(const Identifier& function, const Array<var> args, Resu
 {
 	if (canBeDisabled && (!enabled->boolValue() || forceDisabled)) return false;
 
-	if (scriptEngine == nullptr) return false;
+	const auto engine = getEngine();
+	if (engine == nullptr) return false;
 
-	if (!availableFunctions.contains(function.toString()))
+	if (!hasFunction(function.toString()))
 	{
 		//NLOGERROR(niceName, "Function " + function.toString() + " not found in script");
 		return var();
@@ -281,7 +326,7 @@ var Script::callFunction(const Identifier& function, const Array<var> args, Resu
 
 	//const ScopedLock sl(engineLock); //TODO : This is causing deadlock when multiple scripts are triggering controllableFeedbackUpdate. Need to find a better way to handle feedback update, maybe with the new ThreadSafe and Lightweight listeners
 
-	var returnData = scriptEngine->callFunction(function, var::NativeFunctionArgs(var::undefined(), (const var*)args.begin(), args.size()), result);
+	var returnData = engine->callFunction(function, var::NativeFunctionArgs(var::undefined(), (const var*)args.begin(), args.size()), result);
 
 	if (result->getErrorMessage().isNotEmpty())
 	{
@@ -331,7 +376,8 @@ void Script::childStructureChanged(ControllableContainer* cc)
 		if (!Engine::mainEngine->isLoadingFile && !Engine::mainEngine->isClearing)
 		{
 			const ScopedLock sl(engineLock); //need to check null MainEngine again after lock
-			if (Engine::mainEngine != nullptr && scriptEngine != nullptr) scriptEngine->registerNativeObject(Engine::mainEngine->scriptTargetName, Engine::mainEngine->getScriptObject().getDynamicObject());
+			const auto engine = getEngine();
+			if (Engine::mainEngine != nullptr && engine != nullptr) engine->registerNativeObject(Engine::mainEngine->scriptTargetName, Engine::mainEngine->getScriptObject().getDynamicObject());
 		}
 	}
 }
@@ -586,7 +632,7 @@ var Script::setExecutionTimeoutFromScript(const var::NativeFunctionArgs& args)
 	Script* s = getObjectFromJS<Script>(args);
 	if (!checkNumArgs(s->niceName, args, 1)) return var();
 	s->executionTimeout = (float)args.arguments[0];
-	if (s->scriptEngine != nullptr) s->scriptEngine->maximumExecutionTime = RelativeTime::seconds(s->executionTimeout);
+	if (auto engine = s->getEngine()) engine->maximumExecutionTime = RelativeTime::seconds(s->executionTimeout);
 
 	return var();
 }

@@ -186,6 +186,7 @@
 
 
 #include "script/ScriptTarget.h"
+#include "script/ScriptCompat.h"
 
 
 #include "warning/WarningTarget.h"

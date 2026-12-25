@@ -43,9 +43,16 @@ public:
 
 	ScriptTarget* parentTarget;
 
+	//Rebuilt on reload while other threads ask: use hasFunction() and setAvailableFunctions().
 	juce::StringArray availableFunctions;
+	mutable juce::SpinLock availableFunctionsLock;
+	bool hasFunction(const juce::String& name) const;
+	void setAvailableFunctions(juce::StringArray functions);
 
-	std::unique_ptr<juce::JavascriptEngine> scriptEngine;
+	//Replaced on reload while other threads may be calling into it: read it with getEngine()
+	//and keep that copy for the length of the call.
+	std::shared_ptr<juce::JavascriptEngine> scriptEngine;
+	std::shared_ptr<juce::JavascriptEngine> getEngine() const { return std::atomic_load(&scriptEngine); }
 	juce::CriticalSection engineLock;
 	float executionTimeout;
 
@@ -57,6 +64,7 @@ public:
 	void buildEnvironment();
 
 	void refreshVariables();
+	void stopScriptThread(int timeoutMs);
 
 	void setState(ScriptState newState);
 
