@@ -34,6 +34,12 @@ Inspector::Inspector(InspectableSelectionManager* _selectionManager) :
 
 Inspector::~Inspector()
 {
+	//clear() does nothing on a disabled inspector, which would stay a listener of what it showed.
+	for (auto& i : currentInspectables)
+	{
+		if (i != nullptr) i->removeInspectableListener(this);
+	}
+
 	if (selectionManager != nullptr) selectionManager->removeAsyncSelectionManagerListener(this);
 	else if (InspectableSelectionManager::mainSelectionManager != nullptr) InspectableSelectionManager::mainSelectionManager->removeAsyncSelectionManagerListener(this);
 
