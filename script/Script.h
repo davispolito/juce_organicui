@@ -53,7 +53,6 @@ public:
 	//and keep that copy for the length of the call.
 	std::shared_ptr<juce::JavascriptEngine> scriptEngine;
 	std::shared_ptr<juce::JavascriptEngine> getEngine() const { return std::atomic_load(&scriptEngine); }
-	juce::CriticalSection engineLock;
 	float executionTimeout;
 
 

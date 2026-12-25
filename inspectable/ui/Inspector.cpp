@@ -181,6 +181,13 @@ void Inspector::inspectableDestroyed(Inspectable* i)
 {
 	if (currentInspectables.contains(i))
 	{
+		if (!isEnabled())
+		{
+			//setCurrentInspectables() does nothing while disabled: drop the pointer here, or the destructor would touch it
+			currentInspectables.removeAllInstancesOf(i);
+			return;
+		}
+
 		Array<Inspectable*> newInspectables(currentInspectables.getRawDataPointer(), currentInspectables.size());
 		newInspectables.removeAllInstancesOf(i);
 		setCurrentInspectables(newInspectables);

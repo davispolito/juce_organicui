@@ -11,7 +11,7 @@ Author:  Ben
 #include "JuceHeader.h"
 
 ScriptExpression::ScriptExpression(Parameter* attachedParam) :
-	Thread("ScriptExpression"),
+	Thread("ScriptExpression", 8 * 1024 * 1024), //reserved address space only, see Script
 	state(EXPRESSION_EMPTY),
 	attachedParam(attachedParam)
 {

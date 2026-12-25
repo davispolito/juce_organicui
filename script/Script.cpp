@@ -14,7 +14,7 @@ Author:  Ben
 
 Script::Script(ScriptTarget* _parentTarget, bool canBeDisabled, bool canBeRemoved) :
 	BaseItem("Script", canBeDisabled, false),
-	Thread("Script"),
+	Thread("Script", 8 * 1024 * 1024), //a script that recurses needs room: reserved address space only
 	forceDisabled(false),
 	scriptTemplate(nullptr),
 	updateEnabled(false),
@@ -371,7 +371,6 @@ void Script::childStructureChanged(ControllableContainer* cc)
 	{
 		if (!Engine::mainEngine->isLoadingFile && !Engine::mainEngine->isClearing)
 		{
-			const ScopedLock sl(engineLock); //need to check null MainEngine again after lock
 			const auto engine = getEngine();
 			if (Engine::mainEngine != nullptr && engine != nullptr) engine->registerNativeObject(Engine::mainEngine->scriptTargetName, Engine::mainEngine->getScriptObject().getDynamicObject());
 		}
