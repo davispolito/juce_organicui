@@ -257,16 +257,12 @@ void Script::stopScriptThread(int timeoutMs)
 {
 	signalThreadShouldExit();
 
-	//A script stuck in update() is interrupted rather than killed. Only one that does not
-	//come back by itself: stop() cuts off whatever is running in the engine, which may be
-	//another thread's call. Not when the script reloads itself from its own thread.
+	//A script stuck in update() is interrupted rather than killed. Calls made while the
+	//script reloads may fail. Not when the script reloads itself from its own thread: that
+	//would cut off the function now running.
 	if (isThreadRunning() && getThreadId() != Thread::getCurrentThreadId())
 	{
-		notify();
-		if (!waitForThreadToExit(250))
-		{
-			if (auto engine = getEngine()) engine->stop();
-		}
+		if (auto engine = getEngine()) engine->stop();
 	}
 
 	stopThread(timeoutMs);
