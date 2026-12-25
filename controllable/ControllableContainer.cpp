@@ -45,6 +45,8 @@ ControllableContainer::ControllableContainer(const String& niceName) :
 {
 	setNiceName(niceName);
 
+	WeakReference<ControllableContainer> madeNow(this); //see Parameter's constructor
+
 	//script
 	scriptObject.getDynamicObject()->setMethod("getChild", ControllableContainer::getChildFromScript);
 	scriptObject.getDynamicObject()->setMethod("getParent", ControllableContainer::getParentFromScript);

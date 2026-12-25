@@ -96,6 +96,10 @@ Parameter::Parameter(const Type& type, const String& niceName, const String& des
 	colorStatusMap(1)
 {
 
+	//Made here: JUCE makes it on the first WeakReference, and a script's thread and the message
+	//thread can ask for their first one at the same time.
+	WeakReference<Parameter> madeNow(this);
+
 	scriptObject.getDynamicObject()->setMethod("get", Parameter::getValueFromScript);
 	scriptObject.getDynamicObject()->setMethod("set", Controllable::setValueFromScript);
 	scriptObject.getDynamicObject()->setMethod("resetValue", Parameter::resetValueFromScript);
