@@ -78,11 +78,29 @@ function fixed (v, places)
     }
     return v.toFixed (places);
 }
+function everyDigit (v)       // of a whole number too large for toFixed
+{
+    var sign = v < 0 ? '-' : '', halved = 0;
+    v = Math.abs (v);
+    while (v >= 9007199254740992) { v /= 2; ++halved; }
+    var digits = Array.from (String (v)).reverse().map (Number);
+    while (halved-- > 0)
+    {
+        var carry = 0;
+        for (var i = 0; i < digits.length; ++i) { var x = digits[i] * 2 + carry; digits[i] = x % 10; carry = x > 9 ? 1 : 0; }
+        if (carry) digits.push (1);
+    }
+    return sign + nativeJoin.call (digits.reverse(), '');
+}
 def (S, 'fromFloat', function (value, places)
 {
     if (arguments.length < 1) return '0';
     var v = num (value), d = int (places);
-    return d > 0 ? fixed (v, Math.min (d, 100)) : sixDigits (v);
+    if (d <= 0) return sixDigits (v);
+    d = Math.min (d, 100);
+    // toFixed gives up at 1e21; C++ writes every digit.
+    if (Math.abs (v) >= 1e21 && isFinite (v)) return everyDigit (v) + '.' + '0'.repeat (d);
+    return fixed (v, d);
 });
 
 function indexIn (array, value, from)
