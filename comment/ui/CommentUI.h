@@ -18,7 +18,7 @@ public:
 	CommentUI(CommentItem * comment);
 	~CommentUI();
 
-	juce::TextEditor textUI;
+	ShiftReturnTextEditor textUI;
 	juce::ResizableBorderComponent resizer;
 
 	void paint(juce::Graphics &g) override;

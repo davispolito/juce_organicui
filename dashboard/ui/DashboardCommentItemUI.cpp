@@ -17,7 +17,6 @@ DashboardCommentItemUI::DashboardCommentItemUI(DashboardCommentItem* comment) :
 	textUI.setMultiLine(true, false);
 	textUI.setText(comment->text->stringValue(), dontSendNotification);
 	textUI.setReturnKeyStartsNewLine(false);
-	textUI.setShiftReturnKeyStartsNewLine(true);
 	textUI.setScrollbarsShown(false);
 
 	textUI.addListener(this);

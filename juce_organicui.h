@@ -147,6 +147,7 @@
 #include <juce_events/juce_events.h>
 #include <juce_gui_basics/juce_gui_basics.h>
 #include <juce_gui_extra/juce_gui_extra.h>
+#include <juce_javascript/juce_javascript.h>
 #include <juce_opengl/juce_opengl.h>
 #include <juce_osc/juce_osc.h>
 #include <juce_cryptography/juce_cryptography.h>
@@ -359,6 +360,7 @@
 
 #include "comment/Comment.h"
 #include "comment/CommentManager.h"
+#include "comment/ui/ShiftReturnTextEditor.h"
 #include "comment/ui/CommentUI.h"
 #include "comment/ui/CommentManagerViewUI.h"
 

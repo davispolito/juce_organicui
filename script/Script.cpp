@@ -214,7 +214,7 @@ void Script::loadScript()
 		return;
 	}
 
-	availableFunctions = scriptEngine->getRootObjectFunctionNames();
+	availableFunctions.clear(); for (auto& p : scriptEngine->getRootObjectProperties()) if (p.value.isMethod()) availableFunctions.add(p.name.toString());
 
 	updateEnabled = availableFunctions.contains(updateIdentifier);
 	updateRate->hideInEditor = !updateEnabled;

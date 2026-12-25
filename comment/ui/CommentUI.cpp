@@ -31,7 +31,6 @@ CommentUI::CommentUI(CommentItem* comment) :
 	textUI.setMultiLine(true, true);
 	textUI.setText(item->text->stringValue(), dontSendNotification);
 	textUI.setReturnKeyStartsNewLine(false);
-	textUI.setShiftReturnKeyStartsNewLine(true);
 	textUI.setScrollbarsShown(false);
 
 	textUI.addListener(this);

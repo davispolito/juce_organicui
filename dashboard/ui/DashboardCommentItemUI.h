@@ -20,7 +20,7 @@ public:
 
 	DashboardCommentItem* comment;
 
-	juce::TextEditor textUI;
+	ShiftReturnTextEditor textUI;
 	
 	void resizedDashboardItemInternal() override;
 

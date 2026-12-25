@@ -86,6 +86,9 @@ public:
 			if (e.mods.isShiftDown()) return false;
 			return juce::Viewport::useMouseWheelMoveIfNeeded(e, d);
 		}
+
+		//Arrow keys do not scroll a list
+		bool keyPressed(const juce::KeyPress&) override { return false; }
 	};
 	ManagerViewport viewport;
 
@@ -305,7 +308,6 @@ BaseManagerUI<M, T, U>::BaseManagerUI(const juce::String& contentName, M* _manag
 		viewport.setScrollBarsShown(true, false);
 		viewport.setScrollOnDragMode(juce::Viewport::ScrollOnDragMode::never);
 		viewport.setScrollBarThickness(10);
-		viewport.setEnableKeyPressEvents(false);
 		this->addAndMakeVisible(viewport);
 	}
 
@@ -527,7 +529,7 @@ void BaseManagerUI<M, T, U>::paint(juce::Graphics& g)
 		g.drawRoundedRectangle(r.toFloat(), 4, 2);
 
 		g.setFont(g.getCurrentFont().withHeight(labelHeight));
-		float textWidth = g.getCurrentFont().getStringWidth(managerUIName);
+		float textWidth = juce::GlyphArrangement::getStringWidthInt(g.getCurrentFont(), managerUIName);
 		juce::Rectangle<int> tr = r.removeFromTop(labelHeight + 2).reduced((r.getWidth() - textWidth) / 2, 0).expanded(4, 0);
 		g.fillRect(tr);
 		juce::Colour textColor = contourColor.withBrightness(contourColor.getBrightness() > .5f ? .1f : .9f).withAlpha(1.f);

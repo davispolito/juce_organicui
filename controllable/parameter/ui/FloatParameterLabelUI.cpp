@@ -82,7 +82,7 @@ void FloatParameterLabelUI::resized()
 	if (showLabel)
 	{
 		nameLabel.setFont(valueLabel.getFont().withHeight(fontHeight));
-		nameLabel.setBounds(r.removeFromLeft(nameLabel.getFont().getStringWidth(nameLabel.getText())));
+		nameLabel.setBounds(r.removeFromLeft(juce::GlyphArrangement::getStringWidthInt(nameLabel.getFont(), nameLabel.getText())));
 		r.removeFromLeft(4);
 	}
 
@@ -210,7 +210,7 @@ void FloatParameterLabelUI::handlePaintTimerInternal()
 	valueLabel.setText(s, NotificationType::dontSendNotification);
 	if (autoSize)
 	{
-		int valueLabelWidth = valueLabel.getFont().getStringWidth(valueLabel.getText());
+		int valueLabelWidth = juce::GlyphArrangement::getStringWidthInt(valueLabel.getFont(), valueLabel.getText());
 		int tw = valueLabelWidth;
 		setSize(tw + 10, (int)valueLabel.getFont().getHeight());
 	}

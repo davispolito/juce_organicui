@@ -14,7 +14,7 @@ TriggerButtonUI::TriggerButtonUI(Array<Trigger *> triggers) :
     TriggerUI(triggers),
 	drawTriggering(false)
 {
-	setSize(Font(12).getStringWidth(triggers[0]->niceName)+4, GlobalSettings::getInstance()->fontSize->floatValue() + 4);
+	setSize(juce::GlyphArrangement::getStringWidthInt(Font(12), triggers[0]->niceName)+4, GlobalSettings::getInstance()->fontSize->floatValue() + 4);
 	setRepaintsOnMouseActivity(isInteractable());
 }
 
