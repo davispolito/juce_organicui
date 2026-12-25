@@ -563,6 +563,13 @@ void AutomationUIKeys::mouseDoubleClick(const MouseEvent& e)
 	}
 	else if (EasingUI* eui = dynamic_cast<EasingUI*>(e.eventComponent))
 	{
+		if (autoUI->doubleClickAddsKeyAtMouse)
+		{
+			//The key goes where the mouse is, as on empty space, not on the line under it.
+			Point<float> p = getViewPos(e.getEventRelativeTo(this).getPosition());
+			manager->addKey(p.x, p.y, true);
+			return;
+		}
 		float pos = getPosForX(e.getEventRelativeTo(this).getPosition().x);
 		manager->insertKeyAt(pos);
 	}

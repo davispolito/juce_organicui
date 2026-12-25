@@ -128,6 +128,8 @@ public:
 
     bool showNumberLines;
     bool showMenuOnRightClick;
+    /** A double-click on the curve adds a key where the mouse is, not on the line (off: on the line). */
+    bool doubleClickAddsKeyAtMouse = false;
     std::function<void(juce::Array<float>*, AutomationKey * k)> getSnapTimesFunc;
 
     void paint(juce::Graphics& g) override;
