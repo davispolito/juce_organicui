@@ -66,6 +66,9 @@ OSCRemoteControl::OSCRemoteControl() :
 
 OSCRemoteControl::~OSCRemoteControl()
 {
+	receiver.disconnect();
+	receiver.removeListener(this);
+
 #if ORGANICUI_USE_SERVUS
 	stopThread(1000);
 #endif
@@ -435,7 +438,8 @@ void OSCRemoteControl::onContainerParameterChanged(Parameter* p)
 
 void OSCRemoteControl::oscMessageReceived(const OSCMessage& m)
 {
-	if (!enabled->boolValue() || Engine::mainEngine->isClearing)
+	// Dispatch project controls on the same thread that removes them.
+	if (!enabled->boolValue() || Engine::mainEngine == nullptr || Engine::mainEngine->isClearing)
 	{
 		return;
 	}
@@ -444,13 +448,10 @@ void OSCRemoteControl::oscMessageReceived(const OSCMessage& m)
 
 void OSCRemoteControl::oscBundleReceived(const OSCBundle& b)
 {
-	if (!enabled->boolValue() || Engine::mainEngine->isClearing)
+	for (const auto& element : b)
 	{
-		return;
-	}
-	for (auto& m : b)
-	{
-		processMessage(m.getMessage());
+		if (element.isMessage()) oscMessageReceived(element.getMessage());
+		else oscBundleReceived(element.getBundle());
 	}
 }
 

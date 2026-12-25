@@ -101,7 +101,7 @@ void OrganicMainContentComponent::afterInit()
 	{
 
 		String lastVersion = getAppProperties().getUserSettings()->getValue("lastVersion", "0");
-		if (lastVersion != getAppVersion())
+		if (lastVersion == "0") // cmixer: the first start only; a new version keeps the layout
 		{
 			ShapeShifterManager::getInstance()->loadDefaultLayoutFile(true);
 		}
