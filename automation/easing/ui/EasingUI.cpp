@@ -80,6 +80,15 @@ void EasingUI::generatePath()
 	drawPath.clear();
 	hitPath.clear();
 
+	// The path is made again whenever the key before or after moves, also when this component keeps its bounds (a key dragged
+	// up or down): without this the old path stayed on screen until something else repainted.
+	struct RepaintWhenDone
+	{
+		explicit RepaintWhenDone(EasingUI& u) : ui(u) {}
+		~RepaintWhenDone() { ui.repaint(); }
+		EasingUI& ui;
+	} repaintWhenDone(*this);
+
 	if (getHeight() == 0 || getWidth() == 0) return;
 
 	drawPath.startNewSubPath(getUIPosForValuePos(easing->start).toFloat());
