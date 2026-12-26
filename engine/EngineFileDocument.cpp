@@ -146,7 +146,7 @@ void Engine::loadDocumentAsync(const File& file) {
 		{
 			LOGERROR("Error reading file :\n" << result.getErrorMessage());
 
-			AlertWindow::showMessageBoxAsync(AlertWindow::AlertIconType::WarningIcon, "File format error", "The file you want to open is not a valid noisette. Error :\n" + result.getErrorMessage(), "Ok, i guess");
+			AlertWindow::showMessageBoxAsync(AlertWindow::AlertIconType::WarningIcon, "File format error", "The file you want to open is not a valid project. Error :\n" + result.getErrorMessage(), "Ok, i guess");
 			setFile(File());
 			return;
 		}
@@ -509,7 +509,7 @@ void Engine::loadJSONData(var data, ProgressTask* loadingTask)
 	DynamicObject* dObject = data.getDynamicObject();
 	if (dObject == nullptr)
 	{
-		AlertWindow::showMessageBoxAsync(AlertWindow::AlertIconType::WarningIcon, "File format error", "The file you want to open is not a valid noisette.", "Ok, i guess");
+		AlertWindow::showMessageBoxAsync(AlertWindow::AlertIconType::WarningIcon, "File format error", "The file you want to open is not a valid project.", "Ok, i guess");
 		setFile(File());
 		return;
 	}
@@ -519,6 +519,7 @@ void Engine::loadJSONData(var data, ProgressTask* loadingTask)
 	if (md == nullptr)
 	{
 		LOGERROR("File format error : no metaData found");
+		AlertWindow::showMessageBoxAsync(AlertWindow::AlertIconType::WarningIcon, "File format error", "This file was not saved by " + OrganicApplication::getInstance()->getApplicationName() + ", so it cannot be opened here.", "Ok");
 		setFile(File());
 		return;
 	}
