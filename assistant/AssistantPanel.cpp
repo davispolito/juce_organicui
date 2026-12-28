@@ -488,7 +488,7 @@ String Panel::conversationText() const
     if (owner == nullptr) return {};
     auto view = controller.provider.view(); String queued;
     for (auto message : *view.pendingMessages.getArray()) queued += "\n" + message["kind"].toString() + ": " + message["text"].toString();
-    return "Chataigne assistant\nProvider: " + controller.provider.info().name + "\nModel: " + controller.models->getValueKey() + "\nEffort: " + controller.effort->getValueKey()
+    return "CMiXer assistant\nProvider: " + controller.provider.info().name + "\nModel: " + controller.models->getValueKey() + "\nEffort: " + controller.effort->getValueKey()
         + "\nAccess: " + controller.access->getValueKey() + "\nStatus: " + controller.status->stringValue()
         + (view.busy && view.workTitle.isNotEmpty() ? "\nCurrent activity: " + view.workTitle + (view.workDetail.isEmpty() ? String() : " - " + view.workDetail) : String())
         + "\n\n" + conversation->copyText()
