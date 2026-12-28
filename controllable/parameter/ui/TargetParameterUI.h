@@ -10,11 +10,23 @@
 
 #pragma once
 
+/** A step of the label of a target: its own text button, which can keep its text on one line (see TargetParameter::fitStepsToWidth). */
+class TargetStepTextButton :
+	public juce::TextButton
+{
+public:
+	using juce::TextButton::TextButton;
+	bool fitOneLine = false;
+
+protected:
+	void paintButton(juce::Graphics& g, bool shouldDrawButtonAsHighlighted, bool shouldDrawButtonAsDown) override;
+};
+
 class TargetStepButton
 {
 public:
 	TargetStepButton(const juce::String& name, juce::WeakReference<ControllableContainer> reference);
-	juce::TextButton bt;
+	TargetStepTextButton bt;
 	juce::WeakReference<ControllableContainer> reference;
 };
 

@@ -37,6 +37,8 @@ public:
 	bool showParentNameInEditor;
 	int maxDefaultSearchLevel;
 	int defaultParentLabelLevel;
+	/** The steps of the label ("Composition-B >", "Layer-B") share the width of the value by their texts, each on one line, instead of 80 pixels each. */
+	bool fitStepsToWidth = false;
 	bool manuallySettingNull;
 
 	juce::StringArray typesFilter; //leave empty to allow all when not using custom functions
