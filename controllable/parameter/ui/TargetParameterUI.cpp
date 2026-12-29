@@ -81,6 +81,22 @@ void TargetParameterUI::resized()
 	r.removeFromLeft(2);
 
 	if (label.isVisible()) label.setBounds(r.reduced(0, 2));
+	else if (targetParameter->fitStepsToWidth && !stepsUI.isEmpty())
+	{
+		// cmixer: the steps share the width the value has, by the length of their texts: each on one line, squeezed before it is cut.
+		const juce::Font font(juce::jmin(14.0f, r.getHeight() * 0.7f));
+		const int gap = 2;
+		juce::Array<int> widths;
+		int total = 0;
+		for (auto& s : stepsUI) { widths.add(font.getStringWidth(s->bt.getButtonText()) + 8); total += widths.getLast(); }
+		const int gaps = gap * (stepsUI.size() - 1);
+		const float scale = total + gaps > r.getWidth() ? juce::jmax(0, r.getWidth() - gaps) / (float)total : 1.0f;
+		for (int i = 0; i < stepsUI.size(); ++i)
+		{
+			stepsUI[i]->bt.setBounds(r.removeFromLeft(juce::jmax(12, juce::roundToInt(widths[i] * scale))));
+			r.removeFromLeft(gap);
+		}
+	}
 	else
 	{
 		for (auto& s : stepsUI)
@@ -208,6 +224,7 @@ void TargetParameterUI::updateLabel()
 
 	for (auto& s : stepsUI)
 	{
+		s->bt.fitOneLine = targetParameter->fitStepsToWidth;
 		s->bt.addListener(this);
 		addAndMakeVisible(s->bt);
 	}
@@ -406,4 +423,19 @@ TargetStepButton::TargetStepButton(const String& name, juce::WeakReference<Contr
 
 	bt.setColour(bt.buttonColourId, NORMAL_COLOR.withAlpha(.3f));
 	bt.setColour(bt.buttonOnColourId, NORMAL_COLOR);
+}
+
+void TargetStepTextButton::paintButton(Graphics& g, bool shouldDrawButtonAsHighlighted, bool shouldDrawButtonAsDown)
+{
+	if (!fitOneLine)
+	{
+		TextButton::paintButton(g, shouldDrawButtonAsHighlighted, shouldDrawButtonAsDown);
+		return;
+	}
+
+	auto& lf = getLookAndFeel();
+	lf.drawButtonBackground(g, *this, findColour(getToggleState() ? buttonOnColourId : buttonColourId), shouldDrawButtonAsHighlighted, shouldDrawButtonAsDown);
+	g.setFont(juce::jmin(14.0f, getHeight() * 0.7f));
+	g.setColour(findColour(getToggleState() ? textColourOnId : textColourOffId).withMultipliedAlpha(isEnabled() ? 1.0f : 0.5f));
+	g.drawFittedText(getButtonText(), getLocalBounds().reduced(2, 1), Justification::centred, 1, 0.5f);
 }

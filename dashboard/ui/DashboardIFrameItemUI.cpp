@@ -15,10 +15,10 @@ DashboardIFrameItemUI::DashboardIFrameItemUI(DashboardIFrameItem* item) :
 	iFrameItem(item)
 #if JUCE_WINDOWS
 #if RPISAFEMODE
-	, web(false, File(), File::getSpecialLocation(File::windowsLocalAppData).getChildFile("Chataigne"))
+	, web(false, File(), File::getSpecialLocation(File::windowsLocalAppData).getChildFile("CMiXer"))
 #else
 	, web(WebBrowserComponent::Options().withBackend(WebBrowserComponent::Options::Backend::webview2).withWinWebView2Options(
-		WebBrowserComponent::Options::WinWebView2().withUserDataFolder(File::getSpecialLocation(File::windowsLocalAppData).getChildFile("Chataigne")).withStatusBarDisabled())) //7.0.3
+		WebBrowserComponent::Options::WinWebView2().withUserDataFolder(File::getSpecialLocation(File::windowsLocalAppData).getChildFile("CMiXer")).withStatusBarDisabled())) //7.0.3
 #endif
 #endif
 {

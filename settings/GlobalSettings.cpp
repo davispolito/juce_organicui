@@ -145,11 +145,8 @@ GlobalSettings::GlobalSettings() :
 	compressOnSave = saveLoadCC.addBoolParameter("Compress file", "If checked, the JSON content will be minified, otherwise it will be human-readable but larger size as well", true);
 	logAutosave = saveLoadCC.addBoolParameter("Log auto-save", "If checked, the auto-save will be logged in the logger", true);
 
-	actionOnCrash = saveLoadCC.addEnumParameter("Action On Crash", "This determines what to do on a crash. Default shows the crash report window");
+	actionOnCrash = saveLoadCC.addEnumParameter("Action On Crash", "This determines what to do on a crash. Default shows a window that says where the recovered project and the crash log are");
 	actionOnCrash->addOption("Report", REPORT)->addOption("Kill", KILL)->addOption("Reopen", REOPEN)->addOption("Recover", RECOVER);
-	autoSendCrashLog = saveLoadCC.addBoolParameter("Auto send crash log", "If checked and action on crash is not Report, the crash log will be automatically sent to the developer team", true);
-
-	crashContactEmail = saveLoadCC.addStringParameter("Crash Contact Mail", "A mail address to use if you wish to be contacted by the developer team", "");
 
 	testCrash = saveLoadCC.addTrigger("Test crash", "This will cause a crash, allowing for testing crashes. Don't push this unless you REALLY want to !!!");
 	saveLogsToFile = saveLoadCC.addBoolParameter("Save logs", "If checked, the content of the Logger will be automatically saved to a file", false);
