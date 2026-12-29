@@ -88,7 +88,7 @@ void TargetParameterUI::resized()
 		const int gap = 2;
 		juce::Array<int> widths;
 		int total = 0;
-		for (auto& s : stepsUI) { widths.add(font.getStringWidth(s->bt.getButtonText()) + 8); total += widths.getLast(); }
+		for (auto& s : stepsUI) { widths.add(juce::GlyphArrangement::getStringWidthInt(font, s->bt.getButtonText()) + 8); total += widths.getLast(); }
 		const int gaps = gap * (stepsUI.size() - 1);
 		const float scale = total + gaps > r.getWidth() ? juce::jmax(0, r.getWidth() - gaps) / (float)total : 1.0f;
 		for (int i = 0; i < stepsUI.size(); ++i)
